@@ -22,10 +22,55 @@ from sklearn.metrics import (
     classification_report, roc_auc_score, f1_score,
     precision_score, recall_score, confusion_matrix
 )
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from sklearn.metrics import roc_curve
 
 CLEAN_PATH = 'data/credit_default_clean.csv'
 TARGET = 'DEFAULT'
 RANDOM_STATE = 67
+
+def fig_roc_baseline_vs_smote(model_a, model_b, X_test, y_test):
+    """ROC comparison: balanced class weights vs SMOTE. The near-overlap
+    is the finding -- SMOTE did not raise the curve."""
+    plt.figure(figsize=(7, 5.5))
+    for name, model in [("Balanced class weights", model_a),
+                        ("SMOTE oversampling", model_b)]:
+        proba = model.predict_proba(X_test)[:, 1]
+        fpr, tpr, _ = roc_curve(y_test, proba)
+        auc = roc_auc_score(y_test, proba)
+        plt.plot(fpr, tpr, label=f'{name} (AUC={auc:.3f})')
+    plt.plot([0, 1], [0, 1], 'k--', alpha=0.4, label='Random chance')
+    plt.xlabel('False positive rate')
+    plt.ylabel('True positive rate')
+    plt.title('ROC: class weighting vs SMOTE (test set)')
+    plt.legend(loc='lower right')
+    plt.tight_layout()
+    plt.savefig('figures_roc_smote_comparison.png', dpi=150)
+    plt.close()
+
+
+def fig_threshold_tradeoff(sweep):
+    """Precision and recall vs decision threshold, with the recommended
+    operating point marked."""
+    plt.figure(figsize=(7, 5))
+    plt.plot(sweep['threshold'], sweep['recall'], marker='o',
+             color='#c05038', label='Recall (defaulters caught)')
+    plt.plot(sweep['threshold'], sweep['precision'], marker='o',
+             color='#4878a8', label='Precision (flags that are correct)')
+    plt.plot(sweep['threshold'], sweep['f1'], marker='o',
+             color='#888888', alpha=0.6, label='F1')
+    plt.axvline(0.40, ls='--', color='gray', alpha=0.7)
+    plt.text(0.405, 0.15, 'Recommended\nthreshold 0.40', fontsize=9,
+             color='gray')
+    plt.xlabel('Decision threshold')
+    plt.ylabel('Score')
+    plt.title('Precision/recall tradeoff across decision thresholds')
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig('figures_threshold_tradeoff.png', dpi=150)
+    plt.close()
 
 
 def load_and_split():
@@ -114,6 +159,9 @@ if __name__ == '__main__':
     result_a, model_a = experiment_a_baseline(X_train, X_test, y_train, y_test)
     result_b, model_b = experiment_b_smote(X_train, X_test, y_train, y_test)
     sweep = experiment_c_thresholds(model_a, X_test, y_test)
+    fig_roc_baseline_vs_smote(model_a, model_b, X_test, y_test)
+    fig_threshold_tradeoff(sweep)
+    print("Saved figures_roc_smote_comparison.png and figures_threshold_tradeoff.png")
 
     print(f"\n{'=' * 60}\nSUMMARY\n{'=' * 60}")
     for r in [result_a, result_b]:
