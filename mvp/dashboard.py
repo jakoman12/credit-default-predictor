@@ -14,9 +14,9 @@ import numpy as np
 import pandas as pd
 import gradio as gr
 
-model = joblib.load('model_rf.joblib')
-scaler = joblib.load('scaler.joblib')
-with open('model_metadata.json') as f:
+model = joblib.load('models/model_rf.joblib')
+scaler = joblib.load('models/scaler.joblib')
+with open('models/model_metadata.json') as f:
     META = json.load(f)
 FEATURES = META['feature_names']
 

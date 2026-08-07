@@ -16,6 +16,7 @@ Configuration decision:
 """
 
 import json
+import os
 import joblib
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -57,17 +58,18 @@ def main():
     print(f"F1 at threshold 0.50: {f1_05:.4f}")
     print(f"F1 at recommended threshold {RECOMMENDED_THRESHOLD}: {f1_rec:.4f}")
 
-    joblib.dump(model, 'model_rf.joblib')
-    joblib.dump(scaler, 'scaler.joblib')
+    os.makedirs('models', exist_ok=True)
+    joblib.dump(model, 'models/model_rf.joblib')
+    joblib.dump(scaler, 'models/scaler.joblib')
     metadata = {
         'feature_names': list(X.columns),
         'recommended_threshold': RECOMMENDED_THRESHOLD,
         'test_roc_auc': round(auc, 4),
         'trained_on_rows': len(X_train),
     }
-    with open('model_metadata.json', 'w') as f:
+    with open('models/model_metadata.json', 'w') as f:
         json.dump(metadata, f, indent=2)
-    print("Saved model_rf.joblib, scaler.joblib, model_metadata.json")
+    print("Saved models/model_rf.joblib, models/scaler.joblib, models/model_metadata.json")
 
 
 if __name__ == '__main__':
