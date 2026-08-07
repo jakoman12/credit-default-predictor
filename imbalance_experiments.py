@@ -12,6 +12,7 @@ We apply two and compare against the Deliverable 2 configuration:
      threshold and report the precision/recall tradeoff
 """
 
+import os
 import pandas as pd
 import numpy as np
 from imblearn.over_sampling import SMOTE
@@ -31,6 +32,8 @@ CLEAN_PATH = 'data/credit_default_clean.csv'
 TARGET = 'DEFAULT'
 RANDOM_STATE = 67
 
+os.makedirs('images', exist_ok=True)
+
 def fig_roc_baseline_vs_smote(model_a, model_b, X_test, y_test):
     """ROC comparison: balanced class weights vs SMOTE. The near-overlap
     is the finding -- SMOTE did not raise the curve."""
@@ -47,7 +50,7 @@ def fig_roc_baseline_vs_smote(model_a, model_b, X_test, y_test):
     plt.title('ROC: class weighting vs SMOTE (test set)')
     plt.legend(loc='lower right')
     plt.tight_layout()
-    plt.savefig('figures_roc_smote_comparison.png', dpi=150)
+    plt.savefig('images/figures_roc_smote_comparison.png', dpi=150)
     plt.close()
 
 
@@ -69,7 +72,7 @@ def fig_threshold_tradeoff(sweep):
     plt.title('Precision/recall tradeoff across decision thresholds')
     plt.legend()
     plt.tight_layout()
-    plt.savefig('figures_threshold_tradeoff.png', dpi=150)
+    plt.savefig('images/figures_threshold_tradeoff.png', dpi=150)
     plt.close()
 
 
@@ -161,7 +164,7 @@ if __name__ == '__main__':
     sweep = experiment_c_thresholds(model_a, X_test, y_test)
     fig_roc_baseline_vs_smote(model_a, model_b, X_test, y_test)
     fig_threshold_tradeoff(sweep)
-    print("Saved figures_roc_smote_comparison.png and figures_threshold_tradeoff.png")
+    print("Saved images/figures_roc_smote_comparison.png and images/figures_threshold_tradeoff.png")
 
     print(f"\n{'=' * 60}\nSUMMARY\n{'=' * 60}")
     for r in [result_a, result_b]:

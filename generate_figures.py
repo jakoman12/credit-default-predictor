@@ -2,17 +2,20 @@
 Report Figures — Default of Credit Card Clients Dataset
 
 Generates all charts referenced in the report:
-  1. figures_class_balance.png      -- class distribution (Data Understanding)
-  2. figures_default_by_pay0.png    -- default rate by payment status (Data Understanding)
-  3. figures_roc_curves.png         -- model comparison ROC curves (Modeling)
-  4. figures_rf_confusion.png       -- best model confusion matrix (Modeling)
-  5. figures_rf_importance.png      -- random forest feature importances (Modeling)
+  1. images/figures_class_balance.png      -- class distribution (Data Understanding)
+  2. images/figures_default_by_pay0.png    -- default rate by payment status (Data Understanding)
+  3. images/figures_roc_curves.png         -- model comparison ROC curves (Modeling)
+  4. images/figures_rf_confusion.png       -- best model confusion matrix (Modeling)
+  5. images/figures_rf_importance.png      -- random forest feature importances (Modeling)
 """
 
+import os
 import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+
+os.makedirs('images', exist_ok=True)
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
@@ -70,7 +73,7 @@ def fig_class_balance(df):
     plt.ylabel('Clients')
     plt.title('Class balance, cleaned dataset (n=29,601)')
     plt.tight_layout()
-    plt.savefig('figures_class_balance.png', dpi=150)
+    plt.savefig('images/figures_class_balance.png', dpi=150)
     plt.close()
 
 
@@ -85,7 +88,7 @@ def fig_default_by_pay0(df):
     plt.title('Default rate by most recent payment status')
     plt.legend()
     plt.tight_layout()
-    plt.savefig('figures_default_by_pay0.png', dpi=150)
+    plt.savefig('images/figures_default_by_pay0.png', dpi=150)
     plt.close()
 
 
@@ -102,7 +105,7 @@ def fig_roc_curves(models, X_test, y_test):
     plt.title('ROC curves, test set (n=5,921)')
     plt.legend(loc='lower right')
     plt.tight_layout()
-    plt.savefig('figures_roc_curves.png', dpi=150)
+    plt.savefig('images/figures_roc_curves.png', dpi=150)
     plt.close()
 
 
@@ -114,7 +117,7 @@ def fig_rf_confusion(models, X_test, y_test):
     disp.plot(ax=ax, cmap='Blues', colorbar=False)
     ax.set_title('Random Forest confusion matrix (test set)')
     plt.tight_layout()
-    plt.savefig('figures_rf_confusion.png', dpi=150)
+    plt.savefig('images/figures_rf_confusion.png', dpi=150)
     plt.close()
 
 
@@ -127,7 +130,7 @@ def fig_rf_importance(models, feature_names):
     plt.xlabel('Importance')
     plt.title('Random Forest feature importances (top 10)')
     plt.tight_layout()
-    plt.savefig('figures_rf_importance.png', dpi=150)
+    plt.savefig('images/figures_rf_importance.png', dpi=150)
     plt.close()
 
 
