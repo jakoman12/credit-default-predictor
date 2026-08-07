@@ -26,7 +26,7 @@ from sklearn.metrics import roc_auc_score, f1_score
 
 CLEAN_PATH = 'data/credit_default_clean.csv'
 TARGET = 'DEFAULT'
-RANDOM_STATE = 42
+RANDOM_STATE = 67
 RECOMMENDED_THRESHOLD = 0.40
 
 
